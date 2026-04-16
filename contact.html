@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us – Sau Saree Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div id="mobileOverlay" class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo"><span class="logo-icon">✦</span><span class="logo-text">Sau Saree <em>Studio</em></span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="index.html#products">Sarees</a>
+            <a href="contact.html" class="active">Contact</a>
+            <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist <span id="wishlistCount" class="badge">0</span></a>
+            <a href="login.html" id="loginLink"><i class="fas fa-user"></i> <span id="loginLinkText">Login</span></a>
+            <a href="cart.html" class="cart-link"><i class="fas fa-shopping-bag"></i><span id="cartCount" class="badge">0</span></a>
+        </div>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<section class="page-header">
+    <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <i class="fas fa-chevron-right"></i> <span>Contact</span></div>
+        <h1>Get in Touch</h1>
+    </div>
+</section>
+
+<section class="contact-section">
+    <div class="container">
+        <div class="contact-grid">
+            <div class="contact-info-panel">
+                <h2>We'd Love to<br><em>Hear from You</em></h2>
+                <p>Have questions about our sarees? Want to know about the right fabric for your occasion? Our team is here to help.</p>
+
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-card-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <h4>Visit Our Studio</h4>
+                            <p>Shop No. 13, Aspire Building,<br>Beside Guardian School, Bhopar Road,<br>Deslepada, Dombivli (East),<br>Thane – 421204</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon"><i class="fas fa-phone"></i></div>
+                        <div>
+                            <h4>Call Us</h4>
+                            <p><a href="tel:8788896660">8788896660</a></p>
+                            <p style="font-size:0.85rem;opacity:0.7;">Mon–Sat, 10am–8pm</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <h4>Email Us</h4>
+                            <p><a href="mailto:sausareestudio@gmail.com">sausareestudio@gmail.com</a></p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon"><i class="fab fa-instagram"></i></div>
+                        <div>
+                            <h4>Instagram</h4>
+                            <p><a href="https://www.instagram.com/sau_saree_studio" target="_blank">@sau_saree_studio</a></p>
+                            <p style="font-size:0.85rem;opacity:0.7;">Follow us for new arrivals</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form-panel">
+                <div class="form-card">
+                    <h3>Send a Message</h3>
+                    <form id="contactForm" novalidate>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Your Name *</label>
+                                <input type="text" id="contactName" required placeholder="Full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="contactEmail" required placeholder="your@email.com">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="contactPhone" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Subject *</label>
+                            <select id="contactSubject" required>
+                                <option value="">Select a subject</option>
+                                <option value="Product Inquiry">Product Inquiry</option>
+                                <option value="Order Status">Order Status</option>
+                                <option value="Custom Order">Custom Order Request</option>
+                                <option value="Return/Exchange">Return / Exchange</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Message *</label>
+                            <textarea id="contactMessage" rows="5" required placeholder="Tell us more about your query..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary full">
+                            Send Message <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div id="contactMessageStatus" class="form-message"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map -->
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3767.5!2d73.08!3d19.21!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTnCsDEyJzM2LjAiTiA3M8KwMDQnNDguMCJF!5e0!3m2!1sen!2sin!4v1234567890"
+                width="100%" height="350" style="border:0;border-radius:20px;" allowfullscreen loading="lazy">
+            </iframe>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo"><span class="logo-icon">✦</span><span class="logo-text">Sau Saree <em>Studio</em></span></a>
+                <p>Your destination for exquisite sarees.</p>
+                <a href="https://www.instagram.com/sau_saree_studio" target="_blank" class="insta-btn"><i class="fab fa-instagram"></i> Follow on Instagram</a>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#products">Sarees</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="login.html">My Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <div class="footer-contact-item"><i class="fas fa-phone"></i> 8788896660</div>
+                <div class="footer-contact-item"><i class="fas fa-envelope"></i> sausareestudio@gmail.com</div>
+                <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i> Dombivli (East), Thane – 421204</div>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 Sau Saree Studio. All rights reserved.</p></div>
+    </div>
+</footer>
+<a href="https://www.instagram.com/sau_saree_studio" target="_blank" class="instagram-float"><i class="fab fa-instagram"></i></a>
+<script src="script.js"></script>
+</body>
+</html>

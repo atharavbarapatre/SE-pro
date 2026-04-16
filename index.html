@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sau Saree Studio – Exquisite Sarees for Every Occasion</title>
+    <meta name="description" content="Discover handcrafted sarees from Sau Saree Studio – Silk, Cotton, Georgette & Chiffon sarees in Dombivli, Maharashtra.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- Mobile Menu Overlay -->
+<div id="mobileOverlay" class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">✦</span>
+            <span class="logo-text">Sau Saree <em>Studio</em></span>
+        </a>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html" class="active">Home</a>
+            <a href="index.html#products">Sarees</a>
+            <a href="contact.html">Contact</a>
+            <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist <span id="wishlistCount" class="badge">0</span></a>
+            <a href="login.html" id="loginLink"><i class="fas fa-user"></i> <span id="loginLinkText">Login</span></a>
+            <a href="cart.html" class="cart-link">
+                <i class="fas fa-shopping-bag"></i>
+                <span id="cartCount" class="badge">0</span>
+            </a>
+        </div>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+        <p class="hero-tag">New Collection 2026</p>
+        <h1>Draped in<br><em>Elegance &amp; Tradition</em></h1>
+        <p class="hero-sub">Handcrafted sarees that celebrate your unique grace — from timeless silks to breezy cottons.</p>
+        <div class="hero-cta">
+            <a href="#products" class="btn-primary">Explore Collection</a>
+            <a href="contact.html" class="btn-ghost">Visit Our Studio</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><strong>500+</strong><span>Sarees</span></div>
+            <div class="stat-div"></div>
+            <div class="stat"><strong>4+</strong><span>Collections</span></div>
+            <div class="stat-div"></div>
+            <div class="stat"><strong>100%</strong><span>Authentic</span></div>
+        </div>
+    </div>
+    <div class="hero-deco">
+        <div class="deco-circle deco-1"></div>
+        <div class="deco-circle deco-2"></div>
+        <div class="deco-circle deco-3"></div>
+    </div>
+</section>
+
+<!-- Categories Strip -->
+<section class="categories-strip">
+    <div class="container">
+        <div class="cat-grid">
+            <button class="cat-pill active" data-cat="all" onclick="filterByCategory('all', this)">
+                <i class="fas fa-th"></i> All Sarees
+            </button>
+            <button class="cat-pill" data-cat="Silk" onclick="filterByCategory('Silk', this)">
+                🪡 Silk
+            </button>
+            <button class="cat-pill" data-cat="Cotton" onclick="filterByCategory('Cotton', this)">
+                🌿 Cotton
+            </button>
+            <button class="cat-pill" data-cat="Georgette" onclick="filterByCategory('Georgette', this)">
+                ✨ Georgette
+            </button>
+            <button class="cat-pill" data-cat="Chiffon" onclick="filterByCategory('Chiffon', this)">
+                🌸 Chiffon
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section class="products-section" id="products">
+    <div class="container">
+        <div class="section-header">
+            <h2>Our Collection</h2>
+            <p>Each saree tells a story of artisanal craftsmanship</p>
+        </div>
+
+        <div class="filter-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search sarees...">
+            </div>
+            <div class="filter-right">
+                <select id="sortFilter">
+                    <option value="default">Sort: Default</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name-asc">Name: A–Z</option>
+                </select>
+                <div class="price-badge">
+                    ₹0 – ₹<span id="maxPrice">20000</span>
+                    <input type="range" id="priceSlider" min="0" max="20000" step="500" value="20000">
+                </div>
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <div class="loading-spinner">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <p>Loading collection...</p>
+            </div>
+        </div>
+
+        <div id="noProducts" class="no-results" style="display:none;">
+            <i class="fas fa-search"></i>
+            <h3>No sarees found</h3>
+            <p>Try adjusting your filters</p>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🏺</div>
+                <h3>Authentic Craftsmanship</h3>
+                <p>Every saree is sourced from skilled artisans preserving India's weaving heritage</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚚</div>
+                <h3>Fast Delivery</h3>
+                <p>Quick delivery across Maharashtra with careful packaging for every order</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💎</div>
+                <h3>Premium Quality</h3>
+                <p>Handpicked fabrics and quality-checked before reaching you</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📞</div>
+                <h3>Personal Styling</h3>
+                <p>Call us for personalized saree recommendations for any occasion</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon">✦</span>
+                    <span class="logo-text">Sau Saree <em>Studio</em></span>
+                </a>
+                <p>Your destination for exquisite sarees that blend tradition with contemporary elegance.</p>
+                <a href="https://www.instagram.com/sau_saree_studio" target="_blank" class="insta-btn">
+                    <i class="fab fa-instagram"></i> Follow on Instagram
+                </a>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#products">Sarees</a></li>
+                    <li><a href="wishlist.html">Wishlist</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="login.html">My Account</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="index.html#products">Silk Sarees</a></li>
+                    <li><a href="index.html#products">Cotton Sarees</a></li>
+                    <li><a href="index.html#products">Georgette Sarees</a></li>
+                    <li><a href="index.html#products">Chiffon Sarees</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <div class="footer-contact-item"><i class="fas fa-phone"></i> 8788896660</div>
+                <div class="footer-contact-item"><i class="fas fa-envelope"></i> sausareestudio@gmail.com</div>
+                <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i> Shop No. 13, Aspire Building, Bhopar Road, Dombivli (East), Thane – 421204</div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Sau Saree Studio. All rights reserved. | Made with ❤️ in Dombivli</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Instagram Float -->
+<a href="https://www.instagram.com/sau_saree_studio" target="_blank" class="instagram-float" title="Follow us on Instagram">
+    <i class="fab fa-instagram"></i>
+</a>
+
+<script src="script.js"></script>
+</body>
+</html>

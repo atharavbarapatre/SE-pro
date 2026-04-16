@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel – Sau Saree Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body class="admin-body">
+<div id="toast" class="toast"></div>
+
+<!-- Admin Sidebar -->
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <span class="logo-icon">✦</span>
+            <span>Admin Panel</span>
+        </div>
+        <nav class="admin-nav">
+            <a href="#" class="admin-nav-item active" onclick="showAdminTab('dashboard', this)">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a href="#" class="admin-nav-item" onclick="showAdminTab('products', this)">
+                <i class="fas fa-box"></i> Products
+            </a>
+            <a href="#" class="admin-nav-item" onclick="showAdminTab('orders', this)">
+                <i class="fas fa-shopping-bag"></i> Orders
+            </a>
+            <a href="#" class="admin-nav-item" onclick="showAdminTab('customers', this)">
+                <i class="fas fa-users"></i> Customers
+            </a>
+            <a href="#" class="admin-nav-item" onclick="showAdminTab('inquiries', this)">
+                <i class="fas fa-envelope"></i> Inquiries
+            </a>
+            <hr style="border-color:rgba(255,255,255,0.1);margin:15px 0;">
+            <a href="index.html" class="admin-nav-item">
+                <i class="fas fa-store"></i> View Store
+            </a>
+            <a href="#" class="admin-nav-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <!-- Admin Auth Check -->
+        <div id="adminAuthGate" class="admin-auth-gate">
+            <div class="auth-gate-content">
+                <span class="logo-icon big">✦</span>
+                <h2>Admin Access Required</h2>
+                <p>Please login with your admin account to access the panel.</p>
+                <a href="login.html" class="btn-primary">Go to Login</a>
+            </div>
+        </div>
+
+        <div id="adminContent" style="display:none;">
+            <!-- Top Bar -->
+            <div class="admin-topbar">
+                <div>
+                    <h1 id="adminPageTitle">Dashboard</h1>
+                </div>
+                <div class="admin-user-info">
+                    <i class="fas fa-user-shield"></i>
+                    <span id="adminUserEmail">admin@sausaree.com</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="admin-tab active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fde8e3;"><i class="fas fa-shopping-bag" style="color:#c96e5e;"></i></div>
+                        <div>
+                            <div class="stat-value" id="dashTotalOrders">–</div>
+                            <div class="stat-label">Total Orders</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e8f5e9;"><i class="fas fa-rupee-sign" style="color:#2e7d32;"></i></div>
+                        <div>
+                            <div class="stat-value" id="dashRevenue">–</div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e3f2fd;"><i class="fas fa-box" style="color:#1565c0;"></i></div>
+                        <div>
+                            <div class="stat-value" id="dashProducts">–</div>
+                            <div class="stat-label">Products</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fff3e0;"><i class="fas fa-users" style="color:#e65100;"></i></div>
+                        <div>
+                            <div class="stat-value" id="dashCustomers">–</div>
+                            <div class="stat-label">Customers</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-cards-row">
+                    <div class="admin-card">
+                        <h3>Recent Orders</h3>
+                        <div id="recentOrdersList"></div>
+                    </div>
+                    <div class="admin-card">
+                        <h3>Low Stock Alert</h3>
+                        <div id="lowStockList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productsTab" class="admin-tab">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Add New Product</h3>
+                    </div>
+                    <form id="addProductForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Product Name *</label>
+                                <input type="text" id="productName" required placeholder="e.g., Kanjivaram Silk Saree">
+                            </div>
+                            <div class="form-group">
+                                <label>Category *</label>
+                                <select id="productCategory" required>
+                                    <option value="Silk">Silk Saree</option>
+                                    <option value="Cotton">Cotton Saree</option>
+                                    <option value="Georgette">Georgette Saree</option>
+                                    <option value="Chiffon">Chiffon Saree</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Price (₹) *</label>
+                                <input type="number" id="productPrice" required min="1" placeholder="e.g., 2500">
+                            </div>
+                            <div class="form-group">
+                                <label>Stock Quantity *</label>
+                                <input type="number" id="productStock" required min="0" placeholder="Available stock">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Fabric</label>
+                                <input type="text" id="productFabric" placeholder="e.g., Banarasi Silk, Kanchipuram">
+                            </div>
+                            <div class="form-group">
+                                <label>Occasion</label>
+                                <select id="productOccasion">
+                                    <option value="">Select Occasion</option>
+                                    <option value="Wedding">Wedding</option>
+                                    <option value="Festival">Festival</option>
+                                    <option value="Casual">Casual</option>
+                                    <option value="Party">Party</option>
+                                    <option value="Office">Office</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description *</label>
+                            <textarea id="productDescription" rows="3" required placeholder="Describe the saree..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Image URL</label>
+                                <input type="url" id="productImage" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="form-group">
+                                <label>MRP (for discount display)</label>
+                                <input type="number" id="productMRP" placeholder="Original price (if discounted)">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add Product</button>
+                    </form>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>All Products <span id="productCount" class="badge-count">0</span></h3>
+                        <div class="admin-search-bar">
+                            <input type="text" id="adminProductSearch" placeholder="Search products..." oninput="filterAdminProducts()">
+                        </div>
+                    </div>
+                    <div id="adminProductsTable"></div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="ordersTab" class="admin-tab">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>All Orders <span id="ordersCount" class="badge-count">0</span></h3>
+                        <div class="admin-filter-row">
+                            <select id="orderStatusFilter" onchange="filterOrders()">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="processing">Processing</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="adminOrdersList"></div>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div id="customersTab" class="admin-tab">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>All Customers <span id="customersCount" class="badge-count">0</span></h3>
+                    </div>
+                    <div id="adminCustomersList"></div>
+                </div>
+            </div>
+
+            <!-- Inquiries Tab -->
+            <div id="inquiriesTab" class="admin-tab">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Customer Inquiries</h3>
+                    </div>
+                    <div id="inquiriesList"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Edit Product Modal -->
+<div id="editProductModal" class="modal-overlay" style="display:none;" onclick="closeEditModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Edit Product</h3>
+            <button onclick="closeEditModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="editProductForm">
+            <input type="hidden" id="editProductId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="editProductCategory">
+                        <option value="Silk">Silk Saree</option>
+                        <option value="Cotton">Cotton Saree</option>
+                        <option value="Georgette">Georgette Saree</option>
+                        <option value="Chiffon">Chiffon Saree</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" id="editProductPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="number" id="editProductStock" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="editProductDescription" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Fabric</label>
+                    <input type="text" id="editProductFabric">
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="editProductImage">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeEditModal()" class="btn-ghost">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div id="orderDetailModal" class="modal-overlay" style="display:none;" onclick="closeOrderModal(event)">
+    <div class="modal-box large" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Order Details</h3>
+            <button onclick="closeOrderModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="orderDetailContent"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

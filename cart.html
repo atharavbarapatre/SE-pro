@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart – Sau Saree Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <!-- Razorpay -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div id="mobileOverlay" class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">✦</span>
+            <span class="logo-text">Sau Saree <em>Studio</em></span>
+        </a>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="index.html#products">Sarees</a>
+            <a href="contact.html">Contact</a>
+            <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist <span id="wishlistCount" class="badge">0</span></a>
+            <a href="login.html" id="loginLink"><i class="fas fa-user"></i> <span id="loginLinkText">Login</span></a>
+            <a href="cart.html" class="cart-link active">
+                <i class="fas fa-shopping-bag"></i>
+                <span id="cartCount" class="badge">0</span>
+            </a>
+        </div>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<section class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">Home</a> <i class="fas fa-chevron-right"></i> <span>Shopping Bag</span>
+        </div>
+        <h1>Shopping Bag</h1>
+    </div>
+</section>
+
+<!-- Cart Steps Indicator -->
+<div class="steps-bar">
+    <div class="container">
+        <div class="steps">
+            <div class="step active" id="step1Indicator">
+                <div class="step-num">1</div>
+                <span>Review Items</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step2Indicator">
+                <div class="step-num">2</div>
+                <span>Delivery</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" id="step3Indicator">
+                <div class="step-num">3</div>
+                <span>Payment</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="cart-section">
+    <div class="container">
+        <!-- Step 1: Cart Items -->
+        <div id="cartStep1" class="cart-step active">
+            <div class="cart-layout">
+                <div class="cart-main">
+                    <div id="cartItems">
+                        <div class="loading-spinner"><i class="fas fa-circle-notch fa-spin"></i><p>Loading cart...</p></div>
+                    </div>
+                    <div class="cart-actions-bar">
+                        <a href="index.html#products" class="btn-ghost"><i class="fas fa-arrow-left"></i> Continue Shopping</a>
+                        <button id="clearCartBtn" class="btn-outline-danger" onclick="confirmClearCart()">
+                            <i class="fas fa-trash"></i> Clear Cart
+                        </button>
+                    </div>
+                </div>
+                <div class="cart-sidebar">
+                    <div class="order-summary-box">
+                        <h3>Order Summary</h3>
+                        <div id="cartSummaryContent">
+                            <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal">₹0</span></div>
+                            <div class="summary-row"><span>Shipping</span><span id="summaryShipping">Calculated next</span></div>
+                            <div class="summary-row total-row"><span>Total</span><span id="summaryTotal">₹0</span></div>
+                        </div>
+                        <button class="btn-primary full" id="proceedToDeliveryBtn" onclick="proceedToStep2()">
+                            Proceed to Delivery <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <div class="secure-badges">
+                            <span><i class="fas fa-lock"></i> Secure Checkout</span>
+                            <span><i class="fas fa-shield-alt"></i> 100% Authentic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Delivery Details -->
+        <div id="cartStep2" class="cart-step">
+            <div class="cart-layout">
+                <div class="cart-main">
+                    <div class="form-card">
+                        <h3><i class="fas fa-truck"></i> Delivery Details</h3>
+                        <form id="deliveryForm" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" id="deliveryName" required placeholder="Recipient's full name">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number *</label>
+                                    <input type="tel" id="deliveryPhone" required placeholder="+91 XXXXX XXXXX">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" id="deliveryEmail" required placeholder="For order confirmation">
+                            </div>
+                            <div class="form-group">
+                                <label>Address Line 1 *</label>
+                                <input type="text" id="deliveryAddress1" required placeholder="House/Flat No., Building Name">
+                            </div>
+                            <div class="form-group">
+                                <label>Address Line 2</label>
+                                <input type="text" id="deliveryAddress2" placeholder="Street, Area, Landmark">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>City *</label>
+                                    <input type="text" id="deliveryCity" required placeholder="City">
+                                </div>
+                                <div class="form-group">
+                                    <label>State *</label>
+                                    <input type="text" id="deliveryState" required value="Maharashtra" placeholder="State">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>PIN Code *</label>
+                                    <input type="text" id="deliveryPin" required placeholder="6-digit PIN" maxlength="6" pattern="[0-9]{6}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Shipping Method *</label>
+                                    <select id="shippingMethod" onchange="updateShippingCost()">
+                                        <option value="standard">Standard (3–5 days) – Free above ₹999</option>
+                                        <option value="express">Express (1–2 days) – ₹149</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Order Notes (Optional)</label>
+                                <textarea id="deliveryNotes" rows="3" placeholder="Any special instructions..."></textarea>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="cart-sidebar">
+                    <div class="order-summary-box">
+                        <h3>Order Summary</h3>
+                        <div id="cartSummaryContent2">
+                            <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal2">₹0</span></div>
+                            <div class="summary-row"><span>Shipping</span><span id="summaryShipping2">–</span></div>
+                            <div class="summary-row total-row"><span>Total</span><span id="summaryTotal2">₹0</span></div>
+                        </div>
+                        <button class="btn-primary full" onclick="proceedToStep3()">
+                            Proceed to Payment <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button class="btn-ghost full mt-s" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Payment -->
+        <div id="cartStep3" class="cart-step">
+            <div class="cart-layout">
+                <div class="cart-main">
+                    <div class="form-card">
+                        <h3><i class="fas fa-credit-card"></i> Payment</h3>
+
+                        <div class="payment-options">
+                            <label class="payment-option active" id="payRazorpay">
+                                <input type="radio" name="payment" value="razorpay" checked onchange="selectPayment(this)">
+                                <div class="payment-option-content">
+                                    <i class="fas fa-bolt"></i>
+                                    <div>
+                                        <strong>Online Payment</strong>
+                                        <p>UPI, Cards, Net Banking, Wallets via Razorpay</p>
+                                    </div>
+                                </div>
+                                <div class="pay-icons">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" style="height:20px;">
+                                </div>
+                            </label>
+                            <label class="payment-option" id="payCOD">
+                                <input type="radio" name="payment" value="cod" onchange="selectPayment(this)">
+                                <div class="payment-option-content">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <div>
+                                        <strong>Cash on Delivery</strong>
+                                        <p>Pay when your order arrives (₹50 COD charge)</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div id="orderReviewItems" class="order-review-items">
+                            <!-- Items shown here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="cart-sidebar">
+                    <div class="order-summary-box">
+                        <h3>Final Total</h3>
+                        <div>
+                            <div class="summary-row"><span>Items</span><span id="summaryItems3">–</span></div>
+                            <div class="summary-row"><span>Shipping</span><span id="summaryShipping3">–</span></div>
+                            <div class="summary-row" id="codChargeRow" style="display:none;"><span>COD Charge</span><span>₹50</span></div>
+                            <div class="summary-row total-row"><span>Grand Total</span><span id="summaryTotal3">₹0</span></div>
+                        </div>
+                        <button class="btn-primary full" id="placeOrderBtn" onclick="placeOrder()">
+                            <i class="fas fa-check-circle"></i> Place Order
+                        </button>
+                        <button class="btn-ghost full mt-s" onclick="goToStep(2)"><i class="fas fa-arrow-left"></i> Back to Delivery</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Success -->
+        <div id="orderSuccess" class="order-success" style="display:none;">
+            <div class="success-icon">✓</div>
+            <h2>Order Placed Successfully!</h2>
+            <p id="orderIdDisplay">Your order ID: <strong>–</strong></p>
+            <p>You will receive a confirmation on your email. We'll notify you once your saree is shipped.</p>
+            <div class="success-actions">
+                <a href="index.html" class="btn-primary">Continue Shopping</a>
+                <a href="orders.html" class="btn-ghost">View Orders</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo"><span class="logo-icon">✦</span><span class="logo-text">Sau Saree <em>Studio</em></span></a>
+                <p>Your destination for exquisite sarees.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <div class="footer-contact-item"><i class="fas fa-phone"></i> 8788896660</div>
+                <div class="footer-contact-item"><i class="fas fa-envelope"></i> sausareestudio@gmail.com</div>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 Sau Saree Studio. All rights reserved.</p></div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

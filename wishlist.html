@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist – Sau Saree Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div id="mobileOverlay" class="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo"><span class="logo-icon">✦</span><span class="logo-text">Sau Saree <em>Studio</em></span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="index.html#products">Sarees</a>
+            <a href="contact.html">Contact</a>
+            <a href="wishlist.html" class="active"><i class="fas fa-heart"></i> Wishlist <span id="wishlistCount" class="badge">0</span></a>
+            <a href="login.html" id="loginLink"><i class="fas fa-user"></i> <span id="loginLinkText">Login</span></a>
+            <a href="cart.html" class="cart-link"><i class="fas fa-shopping-bag"></i><span id="cartCount" class="badge">0</span></a>
+        </div>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<section class="page-header">
+    <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <i class="fas fa-chevron-right"></i> <span>Wishlist</span></div>
+        <h1>My Wishlist <i class="fas fa-heart" style="color:#c96e5e;font-size:0.7em;"></i></h1>
+    </div>
+</section>
+
+<section class="products-section" style="padding-top:40px;">
+    <div class="container">
+        <div class="products-grid" id="wishlistGrid">
+            <div class="loading-spinner"><i class="fas fa-circle-notch fa-spin"></i><p>Loading wishlist...</p></div>
+        </div>
+        <div id="emptyWishlist" style="display:none;">
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-heart-broken"></i></div>
+                <h3>Your wishlist is empty</h3>
+                <p>Browse our collection and save the sarees you love!</p>
+                <a href="index.html#products" class="btn-primary">Explore Collection</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-bottom"><p>&copy; 2026 Sau Saree Studio. All rights reserved.</p></div>
+    </div>
+</footer>
+<a href="https://www.instagram.com/sau_saree_studio" target="_blank" class="instagram-float"><i class="fab fa-instagram"></i></a>
+<script src="script.js"></script>
+</body>
+</html>
